@@ -18,10 +18,9 @@ public class Task {
     private Integer failedCount;
     private Integer totalAiCount;
     private Integer totalQuestionCount;
-    @TableField(exist = false)
     private String brandName;
-    @TableField(exist = false)
     private String competitors;
+    private String reportJson;
     @TableField(exist = false)
     private String executionFrequency;
     @TableField(exist = false)
@@ -60,6 +59,8 @@ public class Task {
     public void setBrandName(String brandName) { this.brandName = brandName; }
     public String getCompetitors() { return competitors; }
     public void setCompetitors(String competitors) { this.competitors = competitors; }
+    public String getReportJson() { return reportJson; }
+    public void setReportJson(String reportJson) { this.reportJson = reportJson; }
     public String getExecutionFrequency() { return executionFrequency; }
     public void setExecutionFrequency(String executionFrequency) { this.executionFrequency = executionFrequency; }
     public Boolean getRetryOnFailure() { return retryOnFailure; }

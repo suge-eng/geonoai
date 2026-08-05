@@ -64,7 +64,13 @@ logging:
 
 geo:
   rpa:
-    max-retry-count: 3
+    max-retry-count: 10
     request-timeout-ms: 120000
     rate-limit:
       max-requests-per-minute: 60
+  ai:
+    api-key: sk-34fbbe6fb8c94c41adb9990396b6c636
+    api-endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1
+    model: qwen3.7-plus
+    timeout-seconds: 60
+    enabled: true

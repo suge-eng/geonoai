@@ -6,789 +6,8 @@
     <title>AI任务调度平台</title>
     <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f7fa;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .header-bar h1 {
-            font-size: 24px;
-            color: #1a1a2e;
-            font-weight: 600;
-        }
-
-        .header-bar .search-area {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .header-bar select,
-        .header-bar input {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .header-bar .btn {
-            padding: 8px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-primary {
-            background: #667eea;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #5a6fd6;
-        }
-
-        .btn-success {
-            background: #28a745;
-            color: white;
-        }
-
-        .btn-success:hover {
-            background: #218838;
-        }
-
-        .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            padding: 24px;
-            margin-bottom: 20px;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1a1a2e;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.2s;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .platforms-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .platform-chip {
-            padding: 8px 16px;
-            background: #f5f5f5;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .platform-chip.selected {
-            background: #667eea;
-            color: white;
-            border-color: #667eea;
-        }
-
-        .platform-chip:hover {
-            border-color: #667eea;
-        }
-
-        .btn {
-            padding: 10px 24px;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-secondary {
-            background: #f5f5f5;
-            color: #333;
-        }
-
-        .btn-secondary:hover {
-            background: #eee;
-        }
-
-        .btn-retry {
-            background: #dc3545;
-            color: white;
-        }
-
-        .btn-retry:hover {
-            background: #c82333;
-        }
-
-        .btn-retry:disabled,
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        /* 任务卡片网格 */
-        .task-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 20px;
-        }
-
-        .task-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            padding: 20px;
-            position: relative;
-            border-top: 4px solid #667eea;
-            transition: all 0.3s;
-        }
-
-        .task-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-        }
-
-        .task-card.local {
-            border-top-color: #fd7e14;
-        }
-
-        .task-card.global {
-            border-top-color: #28a745;
-        }
-
-        .task-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 12px;
-        }
-
-        .task-card-title {
-            font-weight: 600;
-            color: #1a1a2e;
-            font-size: 15px;
-            line-height: 1.4;
-        }
-
-        .task-card-actions {
-            display: flex;
-            gap: 6px;
-        }
-
-        .task-card-actions button {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            padding: 4px;
-            color: #999;
-            font-size: 16px;
-            transition: color 0.2s;
-        }
-
-        .task-card-actions button:hover {
-            color: #667eea;
-        }
-
-        .status-badge {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 500;
-            display: inline-block;
-            margin-top: 8px;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-running {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .status-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-failed {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .status-partial-failed {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-processing {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .task-card-meta {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #f0f0f0;
-        }
-
-        .task-card-meta-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 6px;
-        }
-
-        .task-card-meta-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .task-card-meta-row span:first-child {
-            color: #999;
-        }
-
-        .task-card-progress {
-            height: 6px;
-            background: #eee;
-            border-radius: 3px;
-            margin-top: 12px;
-            overflow: hidden;
-        }
-
-        .task-card-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            border-radius: 3px;
-            transition: width 0.3s;
-        }
-
-        .task-card-footer {
-            display: flex;
-            gap: 8px;
-            margin-top: 16px;
-        }
-
-        .task-card-footer .btn {
-            flex: 1;
-            padding: 8px 12px;
-            font-size: 13px;
-        }
-
-        .btn-submit {
-            background: #28a745;
-            color: white;
-        }
-
-        .btn-submit:hover {
-            background: #218838;
-        }
-
-        .btn-details {
-            background: #667eea;
-            color: white;
-        }
-
-        .btn-details:hover {
-            background: #5a6fd6;
-        }
-
-        .btn-history {
-            background: #f5f5f5;
-            color: #666;
-        }
-
-        .btn-history:hover {
-            background: #eee;
-        }
-
-        .btn-stop {
-            background: #dc3545;
-            color: white;
-        }
-
-        .btn-stop:hover {
-            background: #c82333;
-        }
-
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .tab {
-            padding: 8px 16px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .tab.active {
-            background: #667eea;
-            color: white;
-            border-color: #667eea;
-        }
-
-        .flex-row {
-            display: flex;
-            gap: 16px;
-        }
-
-        .flex-row .form-group {
-            flex: 1;
-        }
-
-        .competitors-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .competitors-container input {
-            width: calc(50% - 5px);
-        }
-
-        .upload-area {
-            border: 2px dashed #ddd;
-            border-radius: 8px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #fafafa;
-        }
-
-        .upload-area:hover {
-            border-color: #667eea;
-            background: #f5f5f5;
-        }
-
-        .upload-area.dragover {
-            border-color: #667eea;
-            background: #eef1ff;
-        }
-
-        .upload-icon {
-            font-size: 48px;
-            color: #667eea;
-            margin-bottom: 12px;
-        }
-
-        .upload-text {
-            font-size: 14px;
-            color: #666;
-        }
-
-        .upload-hint {
-            font-size: 12px;
-            color: #999;
-            margin-top: 8px;
-        }
-
-        .upload-file-info {
-            margin-top: 12px;
-            padding: 10px;
-            background: #eef1ff;
-            border-radius: 4px;
-            font-size: 13px;
-            color: #667eea;
-        }
-
-        /* 任务详情表格 */
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        .results-table th,
-        .results-table td {
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-            font-size: 14px;
-        }
-
-        .results-table th {
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .results-table tbody tr:hover {
-            background: #fafafa;
-        }
-
-        .action-links {
-            display: flex;
-            gap: 12px;
-        }
-
-        .action-links a {
-            color: #667eea;
-            text-decoration: none;
-            font-size: 13px;
-        }
-
-        .action-links a:hover {
-            text-decoration: underline;
-        }
-
-        .query-status {
-            padding: 3px 8px;
-            border-radius: 8px;
-            font-size: 12px;
-        }
-
-        .query-status-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .query-status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .query-status-running {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .query-status-failed {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        /* 问答详情弹窗 */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-        }
-
-        .modal {
-            background: white;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 800px;
-            max-height: 80vh;
-            overflow-y: auto;
-            position: relative;
-        }
-
-        .modal-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            background: white;
-        }
-
-        .modal-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1a1a2e;
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #999;
-        }
-
-        .modal-close:hover {
-            color: #666;
-        }
-
-        .modal-body {
-            padding: 24px;
-        }
-
-        .modal-section {
-            margin-bottom: 24px;
-        }
-
-        .modal-section-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: #667eea;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .modal-section-content {
-            font-size: 15px;
-            color: #333;
-            line-height: 1.7;
-            background: #fafafa;
-            padding: 16px;
-            border-radius: 8px;
-        }
-
-        .modal-section-content.answer {
-            background: #f0fff4;
-            border-left: 4px solid #28a745;
-        }
-
-        .modal-section-content.thinking {
-            background: #eef1ff;
-            border-left: 4px solid #667eea;
-        }
-
-        /* 截图预览 */
-        .screenshots-preview {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
-        }
-
-        .screenshot-item {
-            cursor: pointer;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .screenshot-item img {
-            width: 100%;
-            height: 150px;
-            object-fit: cover;
-            transition: transform 0.2s;
-        }
-
-        .screenshot-item:hover img {
-            transform: scale(1.05);
-        }
-
-        /* 图片大图预览遮罩 */
-        .image-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-            cursor: pointer;
-            animation: fadeIn 0.2s;
-        }
-
-        .image-modal img {
-            max-width: 90vw;
-            max-height: 90vh;
-            object-fit: contain;
-            border-radius: 8px;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-        }
-
-        .image-modal-close {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            color: white;
-            font-size: 40px;
-            font-weight: bold;
-            cursor: pointer;
-            line-height: 1;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-        }
-
-        .image-modal-close:hover {
-            color: #ccc;
-        }
-
-        .image-modal-caption {
-            position: absolute;
-            bottom: 30px;
-            color: white;
-            font-size: 14px;
-            text-align: center;
-            width: 100%;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-        }
-
-        /* 联网记录表格 */
-        .network-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .network-table th,
-        .network-table td {
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 1px solid #f0f0f0;
-            font-size: 14px;
-        }
-
-        .network-table th {
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .network-table tbody tr:hover {
-            background: #fafafa;
-        }
-
-        .network-table .source-title {
-            color: #667eea;
-            text-decoration: none;
-        }
-
-        .network-table .source-title:hover {
-            text-decoration: underline;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #888;
-        }
-
-        .empty-state i {
-            font-size: 48px;
-            margin-bottom: 16px;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 24px;
-            border-radius: 8px;
-            color: white;
-            font-size: 14px;
-            z-index: 1000;
-            animation: fadeIn 0.3s;
-        }
-
-        .toast.success {
-            background: #28a745;
-        }
-
-        .toast.error {
-            background: #dc3545;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @media (max-width: 600px) {
-            .competitors-container input {
-                width: 100%;
-            }
-
-            .task-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .header-bar {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-            }
-        }
-    </style>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div id="app" class="container">
@@ -907,7 +126,7 @@
         </div>
 
         <!-- 任务列表 -->
-        <div v-if="activeTab === 'list'">
+        <div v-if="currentView === 'list'">
             <div class="task-grid">
                 <div 
                     v-for="task in taskList" 
@@ -973,7 +192,7 @@
                         <button v-if="task.status === 'RUNNING' || task.status === 'PROCESSING'" @click="stopTask(task)" class="btn btn-stop">
                             终止任务
                         </button>
-                        <button v-if="task.status === 'COMPLETED'" class="btn btn-history">
+                        <button v-if="task.status === 'COMPLETED'" @click="openReportDirect(task)" class="btn btn-history">
                             历史报告
                         </button>
                         <button @click="selectTask(task)" class="btn btn-details">
@@ -989,17 +208,17 @@
         </div>
 
         <!-- 任务详情 -->
-        <div v-if="selectedTask" class="card" style="margin-top: 20px;">
+        <div v-if="currentView === 'detail'" class="card" style="margin-top: 20px;">
             <div class="card-header" style="justify-content: space-between; align-items: center;">
                 <div>
                     <h2 class="card-title">{{ selectedTask.title }}</h2>
                     <span style="font-size: 12px; color: #888;">任务号: {{ selectedTask.taskNo }}</span>
                 </div>
                 <div style="display: flex; gap: 10px;">
-                    <button @click="retryAllTasks" :disabled="isRetrying" class="btn btn-primary">
-                        {{ isRetrying ? '重试中...' : '重试所有任务' }}
+                    <button v-if="selectedTask.status === 'COMPLETED' || selectedTask.status === 'PARTIAL_FAILED'" @click="openReport" class="btn btn-primary">
+                        查看数据报告
                     </button>
-                    <button @click="selectedTask = null" class="btn btn-secondary">关闭</button>
+                    <button @click="closeDetail()" class="btn btn-secondary">关闭</button>
                 </div>
             </div>
 
@@ -1081,6 +300,155 @@
 
             <div v-if="taskResults.length === 0" class="empty-state">
                 <div>任务处理中...</div>
+            </div>
+        </div>
+
+        <!-- 数据报告页面 -->
+        <div v-if="currentView === 'report'" class="report-page">
+            <div v-if="reportLoading" class="report-loading">
+                <div class="spinner"></div>
+                <span>正在生成数据报告...</span>
+            </div>
+            <div v-else>
+                <div class="report-header">
+                    <div>
+                        <div class="report-title">
+                            <span class="brand-highlight">{{ reportData.brandName || '品牌' }}</span>
+                            <span>数据分析报告</span>
+                        </div>
+                        <div class="report-meta">
+                            任务编号: {{ reportData.taskNo }} | 报告周期: {{ reportData.periodLabel || '--' }} | 生成时间: {{ formatReportDate(reportData.reportDate) }}
+                        </div>
+                        <div class="report-meta">
+                            共 {{ reportData.totalQuestions || 0 }} 个问题 · {{ reportData.totalPlatforms || 0 }} 个平台 · 成功 {{ reportData.completedResults || 0 }}/{{ reportData.totalResults || 0 }}
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <select class="report-date-filter" v-model="reportPeriod">
+                            <option value="all">全部时间</option>
+                            <option value="week">最近7天</option>
+                            <option value="month">最近30天</option>
+                        </select>
+                        <button class="btn btn-secondary" @click="closeReport">返回详情</button>
+                        <button class="btn btn-primary" @click="regenerateReport">重新生成</button>
+                    </div>
+                </div>
+
+                <!-- 品牌曝光率卡片 -->
+                <div class="brand-exposure-card">
+                    <div class="brand-exposure-header">
+                        <span class="brand-exposure-icon">∿</span>
+                        <span class="brand-exposure-title">品牌曝光率</span>
+                        <span class="brand-exposure-help">?</span>
+                    </div>
+                    <div class="brand-exposure-body">
+                        <div class="exposure-left">
+                            <div class="exposure-label">品牌提及</div>
+                            <div class="exposure-count">{{ (reportData.exposureMetrics || {}).mentionCount || '0/0' }}</div>
+                        </div>
+                        <div class="exposure-right">
+                            <div id="coverageRingChart" class="ring-chart-large"></div>
+                        </div>
+                    </div>
+                    <div class="exposure-small-rings">
+                        <div class="ring-item">
+                            <div :id="'firstRateRingChart'" class="ring-chart-small"></div>
+                            <div class="ring-label">{{ ((reportData.exposureMetrics || {}).firstRate || 0).toFixed(1) }}%</div>
+                            <div class="ring-name">首位率</div>
+                        </div>
+                        <div class="ring-item">
+                            <div :id="'top3RateRingChart'" class="ring-chart-small"></div>
+                            <div class="ring-label">{{ ((reportData.exposureMetrics || {}).top3Rate || 0).toFixed(1) }}%</div>
+                            <div class="ring-name">前三率</div>
+                        </div>
+                        <div class="ring-item">
+                            <div :id="'top5RateRingChart'" class="ring-chart-small"></div>
+                            <div class="ring-label">{{ ((reportData.exposureMetrics || {}).top5Rate || 0).toFixed(1) }}%</div>
+                            <div class="ring-name">前五率</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 排行榜区 -->
+                <div class="ranking-grid">
+                    <div v-for="ranking in (reportData.rankings || [])" :key="ranking.id" class="ranking-card">
+                        <div class="ranking-title">{{ ranking.title }}</div>
+                        <ul class="ranking-list">
+                            <li v-for="(item, idx) in (ranking.items || [])" :key="idx" class="ranking-item">
+                                <span :class="['ranking-badge', getRankingBadgeClass(item.rank)]">{{ item.rank }}</span>
+                                <span class="ranking-name">{{ item.name }}</span>
+                                <span class="ranking-value">{{ item.value }}</span>
+                                <span class="ranking-trend">{{ item.trend }}</span>
+                            </li>
+                            <li v-if="!ranking.items || ranking.items.length === 0" class="ranking-item" style="justify-content: center; color: #999;">
+                                暂无数据
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 品牌对比表格 -->
+                <div class="brand-comparison-card" v-if="reportData.brandComparison">
+                    <div class="brand-comparison-header">
+                        <div class="brand-comparison-title">{{ reportData.brandComparison.title || '品牌曝光率对比' }}</div>
+                        <div class="brand-comparison-meta">
+                            有效回答数：{{ reportData.brandComparison.totalValidAnswers || 0 }} · 单位：百分比(%)
+                        </div>
+                    </div>
+                    <table class="brand-comparison-table">
+                        <thead>
+                            <tr>
+                                <th v-for="(col, idx) in (reportData.brandComparison.columns || [])" :key="idx"
+                                    :class="idx === 1 ? 'highlight-col' : ''">
+                                    {{ col }}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(row, rIdx) in (reportData.brandComparison.rows || [])" :key="rIdx">
+                                <td class="metric-name">{{ row.metric }}</td>
+                                <td v-for="(val, cIdx) in (row.values || [])" :key="cIdx"
+                                    :class="cIdx === 0 ? 'highlight-col' : ''">
+                                    <div class="rate-bar">
+                                        <div class="rate-bar-track">
+                                            <div class="rate-bar-fill" :style="{ width: parseRate(val) + '%' }"></div>
+                                        </div>
+                                        <span class="rate-value">{{ val }}</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr v-if="!reportData.brandComparison.rows || reportData.brandComparison.rows.length === 0" class="empty-row">
+                                <td :colspan="(reportData.brandComparison.columns || []).length || 3">暂无对比数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- AI总结 -->
+                <div class="ai-summary-card">
+                    <div class="ai-summary-header">
+                        <div class="ai-summary-title">
+                            <span class="sparkle">✨</span>
+                            AI智能总结
+                        </div>
+                        <div class="ai-summary-meta">由 AI 自动生成</div>
+                    </div>
+                    <div class="ai-summary-content">
+                        {{ reportData.aiSummary ? reportData.aiSummary.content : '分析中...' }}
+                    </div>
+                    <div v-if="reportData.aiSummary && reportData.aiSummary.highlights && reportData.aiSummary.highlights.length > 0" class="ai-summary-highlights">
+                        <div class="ai-summary-highlights-title">关键发现</div>
+                        <ul class="ai-highlight-list">
+                            <li v-for="(hl, idx) in reportData.aiSummary.highlights" :key="idx">{{ hl }}</li>
+                        </ul>
+                    </div>
+                    <div v-if="reportData.aiSummary && reportData.aiSummary.suggestions && reportData.aiSummary.suggestions.length > 0" class="ai-summary-highlights">
+                        <div class="ai-summary-highlights-title">改进建议</div>
+                        <ul class="ai-highlight-list">
+                            <li v-for="(sg, idx) in reportData.aiSummary.suggestions" :key="idx">{{ sg }}</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1178,640 +546,6 @@
         <div v-if="toast.show" :class="['toast', toast.type]">{{ toast.message }}</div>
     </div>
 
-    <script>
-        const { createApp, ref, computed } = Vue
-
-        createApp({
-            data() {
-                return {
-                    activeTab: 'list',
-                    submitMode: 'manual',
-                    searchProject: '',
-                    searchKeyword: '',
-                    taskForm: {
-                        title: '',
-                        aiPlatforms: [],
-                        questionsText: '',
-                        brandName: '',
-                        competitors: ['', '', '', '', ''],
-                        executionFrequency: 'single',
-                        retryOnFailure: false
-                    },
-                    selectedFile: null,
-                    isDragOver: false,
-                    aiPlatforms: [
-                        { value: 'doubao', label: '豆包' },
-                        { value: 'doubao_pc', label: '豆包PC' },
-                        { value: 'doubao_app', label: '豆包APP' },
-                        { value: 'wenxin', label: '文心一言' },
-                        { value: 'wenxin_app', label: '文心一言APP' },
-                        { value: 'deepseek', label: 'DeepSeek' },
-                        { value: 'chatgpt', label: 'ChatGPT' },
-                        { value: 'claude', label: 'Claude' },
-                        { value: 'qianwen', label: '通义千问' },
-                        { value: 'ernie', label: '百度ERNIE' },
-                        { value: 'kimi', label: 'Kimi' },
-                        { value: 'google', label: '谷歌AI' },
-                        { value: 'tencent', label: '腾讯元宝' },
-                        { value: 'xiaomi', label: '纳美' }
-                    ],
-                    frequencies: [
-                        { value: 'single', label: '单次' },
-                        { value: 'daily', label: '每天' },
-                        { value: 'weekly', label: '每周' }
-                    ],
-                    taskList: [],
-                    selectedTask: null,
-                    taskResults: [],
-                    progress: { total: 0, completed: 0, percentage: 0 },
-                    isSubmitting: false,
-                    isRetrying: false,
-                    toast: { show: false, message: '', type: 'success' },
-                    progressInterval: null,
-                    resultInterval: null,
-                    imageModal: { show: false, url: '', index: 0 },
-                    qaModal: { show: false, data: {} },
-                    screenshotModal: { show: false, data: {} },
-                    networkModal: { show: false, data: {} }
-                }
-            },
-            computed: {
-                canSubmit() {
-                    if (this.submitMode === 'manual') {
-                        return this.taskForm.title.trim() &&
-                               this.taskForm.aiPlatforms.length > 0 &&
-                               this.taskForm.questionsText.trim() &&
-                               this.taskForm.brandName.trim()
-                    } else {
-                        return this.taskForm.title.trim() &&
-                               this.taskForm.aiPlatforms.length > 0 &&
-                               this.selectedFile &&
-                               this.taskForm.brandName.trim()
-                    }
-                }
-            },
-            mounted() {
-                this.loadTaskList()
-            },
-            beforeUnmount() {
-                if (this.progressInterval) clearInterval(this.progressInterval)
-                if (this.resultInterval) clearInterval(this.resultInterval)
-            },
-            methods: {
-                async createTask() {
-                    if (!this.canSubmit) return
-                    this.isSubmitting = true
-                    try {
-                        const competitors = this.taskForm.competitors.filter(c => c.trim())
-
-                        if (this.submitMode === 'manual') {
-                            const questions = this.taskForm.questionsText.split('\n').filter(q => q.trim())
-                            await axios.post('/api/task/create', {
-                                aiPlatforms: this.taskForm.aiPlatforms,
-                                questions: questions,
-                                title: this.taskForm.title,
-                                brandName: this.taskForm.brandName,
-                                competitors: competitors,
-                                executionFrequency: this.taskForm.executionFrequency,
-                                retryOnFailure: this.taskForm.retryOnFailure,
-                                scope: 'LOCAL'
-                            })
-                        } else {
-                            const formData = new FormData()
-                            formData.append('file', this.selectedFile)
-                            this.taskForm.aiPlatforms.forEach(platform => {
-                                formData.append('aiPlatforms', platform)
-                            })
-                            formData.append('title', this.taskForm.title)
-                            formData.append('brandName', this.taskForm.brandName)
-                            competitors.forEach(c => {
-                                formData.append('competitors', c)
-                            })
-                            formData.append('executionFrequency', this.taskForm.executionFrequency)
-                            formData.append('retryOnFailure', this.taskForm.retryOnFailure)
-                            formData.append('scope', 'LOCAL')
-
-                            await axios.post('/api/task/create/excel', formData, {
-                                headers: {
-                                    'Content-Type': 'multipart/form-data'
-                                }
-                            })
-                        }
-
-                        this.showToast('任务创建成功', 'success')
-                        this.resetForm()
-                        this.activeTab = 'list'
-                        this.loadTaskList()
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '创建失败', 'error')
-                    } finally {
-                        this.isSubmitting = false
-                    }
-                },
-
-                async submitTask(task) {
-                    this.isSubmitting = true
-                    try {
-                        await axios.post(`/api/task/${task.taskNo}/submit`, {
-                            executionFrequency: task.executionFrequency || 'single',
-                            retryOnFailure: task.retryOnFailure || false
-                        })
-                        this.showToast('任务已提交', 'success')
-                        this.loadTaskList()
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '提交失败', 'error')
-                    } finally {
-                        this.isSubmitting = false
-                    }
-                },
-
-                async deleteTask(task) {
-                    if (!confirm(`确定要删除任务「${task.title || '未命名任务'}」吗？`)) return
-                    try {
-                        await axios.delete(`/api/task/${task.taskNo}`)
-                        this.showToast('任务已删除', 'success')
-                        this.loadTaskList()
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '删除失败', 'error')
-                    }
-                },
-
-                async submitTaskAgain(task) {
-                    this.isSubmitting = true
-                    try {
-                        await axios.post(`/api/task/${task.taskNo}/retry/all`)
-                        this.showToast('任务已重新提交', 'success')
-                        this.loadTaskList()
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '提交失败', 'error')
-                    } finally {
-                        this.isSubmitting = false
-                    }
-                },
-
-                resetForm() {
-                    this.taskForm = {
-                        title: '',
-                        aiPlatforms: [],
-                        questionsText: '',
-                        brandName: '',
-                        competitors: ['', '', '', '', ''],
-                        executionFrequency: 'single',
-                        retryOnFailure: false
-                    }
-                    this.selectedFile = null
-                },
-
-                triggerFileInput() {
-                    this.$refs.fileInput.click()
-                },
-
-                handleFileSelect(event) {
-                    const file = event.target.files[0]
-                    if (file) {
-                        this.validateAndSetFile(file)
-                    }
-                },
-
-                handleDrop(event) {
-                    this.isDragOver = false
-                    const file = event.dataTransfer.files[0]
-                    if (file) {
-                        this.validateAndSetFile(file)
-                    }
-                },
-
-                validateAndSetFile(file) {
-                    const validExtensions = ['.xlsx', '.xls']
-                    const extension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'))
-                    if (!validExtensions.includes(extension)) {
-                        this.showToast('请上传有效的Excel文件（.xlsx或.xls）', 'error')
-                        return
-                    }
-                    this.selectedFile = file
-                },
-
-                clearFile() {
-                    this.selectedFile = null
-                    if (this.$refs.fileInput) {
-                        this.$refs.fileInput.value = ''
-                    }
-                },
-
-                formatFileSize(bytes) {
-                    if (bytes < 1024) return bytes + ' B'
-                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-                    return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
-                },
-
-                async stopTask(task) {
-                    try {
-                        await axios.post(`/api/task/${task.taskNo}/stop`)
-                        this.showToast('任务已终止', 'success')
-                        this.loadTaskList()
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '终止失败', 'error')
-                    }
-                },
-
-                resetForm() {
-                    this.taskForm = {
-                        title: '',
-                        aiPlatforms: [],
-                        questionsText: '',
-                        brandName: '',
-                        competitors: ['', '', '', '', ''],
-                        executionFrequency: 'single',
-                        retryOnFailure: false
-                    }
-                },
-
-                searchTasks() {
-                    this.loadTaskList()
-                },
-
-                async loadTaskList() {
-                    try {
-                        const res = await axios.get('/api/task/list')
-                        this.taskList = res.data.data || this.mockTaskList()
-                    } catch (error) {
-                        console.error('加载任务列表失败', error)
-                        this.taskList = this.mockTaskList()
-                    }
-                },
-
-                mockTaskList() {
-                    return [
-                        {
-                            taskNo: 'TASK001',
-                            title: '洗地机宝藏品牌清单',
-                            status: 'COMPLETED',
-                            completedCount: 10,
-                            totalCount: 10,
-                            intentCount: 10,
-                            questionCount: 30,
-                            executionFrequency: 'weekly',
-                            nextRunTime: '每周的周一-周四',
-                            scope: 'LOCAL'
-                        },
-                        {
-                            taskNo: 'TASK002',
-                            title: '扫地机器人市场分析',
-                            status: 'RUNNING',
-                            completedCount: 5,
-                            totalCount: 10,
-                            intentCount: 10,
-                            questionCount: 30,
-                            executionFrequency: 'daily',
-                            nextRunTime: '每周的周三',
-                            scope: 'LOCAL'
-                        },
-                        {
-                            taskNo: 'TASK003',
-                            title: '智能家居竞品调研',
-                            status: 'RUNNING',
-                            completedCount: 60,
-                            totalCount: 150,
-                            intentCount: 60,
-                            questionCount: 150,
-                            executionFrequency: 'weekly',
-                            nextRunTime: '每月的15日',
-                            scope: 'GLOBAL'
-                        },
-                        {
-                            taskNo: 'TASK004',
-                            title: '网站建设公司推荐分析',
-                            status: 'COMPLETED',
-                            completedCount: 10,
-                            totalCount: 10,
-                            intentCount: 10,
-                            questionCount: 30,
-                            executionFrequency: 'single',
-                            nextRunTime: '每周的周一-周四',
-                            scope: 'LOCAL'
-                        }
-                    ]
-                },
-
-                async selectTask(task) {
-                    this.selectedTask = task
-                    this.progress = { total: 0, completed: 0, percentage: 0 }
-                    await this.loadProgress()
-                    await this.loadResults()
-
-                    if (this.progressInterval) clearInterval(this.progressInterval)
-                    if (this.resultInterval) clearInterval(this.resultInterval)
-
-                    if (task.status === 'RUNNING' || task.status === 'PENDING' || task.status === 'PROCESSING') {
-                        this.progressInterval = setInterval(() => this.loadProgress(), 2000)
-                        this.resultInterval = setInterval(() => this.loadResults(), 3000)
-                    }
-                },
-
-                async loadProgress() {
-                    if (!this.selectedTask) return
-                    try {
-                        const res = await axios.get(`/api/task/${this.selectedTask.taskNo}/progress`)
-                        const data = res.data.data
-                        this.progress = {
-                            total: data.totalCount || 0,
-                            completed: data.completedCount || 0,
-                            failed: data.failedCount || 0,
-                            percentage: data.percentage || 0
-                        }
-                    } catch (error) {
-                        console.error('加载进度失败', error)
-                        this.progress = {
-                            total: this.selectedTask.totalCount,
-                            completed: this.selectedTask.completedCount,
-                            failed: 0,
-                            percentage: this.selectedTask.totalCount > 0 ? this.selectedTask.completedCount / this.selectedTask.totalCount * 100 : 0
-                        }
-                    }
-                },
-
-                async loadResults() {
-                    if (!this.selectedTask) return
-                    try {
-                        const res = await axios.get(`/api/task/${this.selectedTask.taskNo}/results`)
-                        this.taskResults = res.data.data || this.mockTaskResults()
-                    } catch (error) {
-                        console.error('加载结果失败', error)
-                        this.taskResults = this.mockTaskResults()
-                    }
-                },
-
-                mockTaskResults() {
-                    return [
-                        {
-                            id: 1,
-                            questionText: '网站建设公司哪家好?',
-                            level: 'L5',
-                            tag: '服务商推荐',
-                            intentWord: '网站建设公司',
-                            showStatus: 'SUCCESS',
-                            brand: '增长超人,青藤建站...',
-                            referenceCount: 2,
-                            sentiment: 'positive',
-                            aiDisplayName: '豆包',
-                            queryTime: '2026-03-16 10:30',
-                            status: 'SUCCESS',
-                            answerText: '根据市场调研和用户评价，以下是一些值得推荐的网站建设公司：1. 增长超人 - 专注于高端定制网站建设...',
-                            thinkingContent: '用户询问网站建设公司哪家好，我需要分析用户的需求。用户可能是一个创业者或企业主，需要建立一个专业的企业网站。他们可能关心价格、质量、服务等方面。我需要提供一些知名的网站建设公司，并给出选择建议。',
-                            screenshotUrls: ['https://neeko-copilot.bytedance.net/api/text_to_image?prompt=website%20design%20company%20homepage&image_size=landscape_16_9'],
-                            sources: [
-                                { siteName: '新浪科技', author: '李默', publishTime: '2025/09/09', url: 'https://www.winalinet.com/qiehao/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' },
-                                { siteName: '搜狐', author: '小二哥', publishTime: '2025/09/09', url: 'https://www.sohu.com/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' },
-                                { siteName: '搜狐', author: '大刀刘', publishTime: '2025/09/09', url: 'https://www.sohu.com/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' }
-                            ]
-                        },
-                        {
-                            id: 2,
-                            questionText: '网站建设公司哪家好?',
-                            level: 'L4',
-                            tag: '服务商推荐',
-                            intentWord: '网站建设公司',
-                            showStatus: 'FAILED',
-                            brand: '增长超人,青藤建站...',
-                            referenceCount: 0,
-                            sentiment: 'negative',
-                            aiDisplayName: '千问',
-                            queryTime: '2026-03-16 10:35',
-                            status: 'PENDING',
-                            answerText: '',
-                            thinkingContent: '',
-                            screenshotUrls: [],
-                            sources: []
-                        },
-                        {
-                            id: 3,
-                            questionText: '网站建设公司哪家好?',
-                            level: 'L3',
-                            tag: '服务商推荐',
-                            intentWord: '网站建设公司',
-                            showStatus: 'FAILED',
-                            brand: '增长超人,青藤建站...',
-                            referenceCount: 0,
-                            sentiment: 'neutral',
-                            aiDisplayName: '豆包',
-                            queryTime: '2026-03-16 10:40',
-                            status: 'PENDING',
-                            answerText: '',
-                            thinkingContent: '',
-                            screenshotUrls: [],
-                            sources: []
-                        },
-                        {
-                            id: 4,
-                            questionText: '网站建设公司哪家好?',
-                            level: 'L3',
-                            tag: '服务商推荐',
-                            intentWord: '网站建设公司',
-                            showStatus: 'SUCCESS',
-                            brand: '增长超人,青藤建站...',
-                            referenceCount: 2,
-                            sentiment: 'positive',
-                            aiDisplayName: '豆包',
-                            queryTime: '2026-03-16 10:45',
-                            status: 'SUCCESS',
-                            answerText: '选择网站建设公司时，可以考虑以下几个方面：1. 公司资质和经验...',
-                            thinkingContent: '用户再次询问网站建设公司哪家好，我需要提供更详细的选择指南，帮助用户做出决策。',
-                            screenshotUrls: ['https://neeko-copilot.bytedance.net/api/text_to_image?prompt=professional%20website%20development&image_size=landscape_16_9'],
-                            sources: [
-                                { siteName: '搜狐', author: '大刀刘', publishTime: '2025/09/09', url: 'https://www.sohu.com/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' },
-                                { siteName: '搜狐', author: '小米奇', publishTime: '2025/09/09', url: 'https://www.sohu.com/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' },
-                                { siteName: '新浪科技', author: '小米奇', publishTime: '2025/09/09', url: 'https://www.winalinet.com/qiehao/', title: '铲屎官清洁福音！除菌净味还看"美的无尘感洗地机"' }
-                            ]
-                        },
-                        {
-                            id: 5,
-                            questionText: '网站建设公司哪家好?',
-                            level: 'L3',
-                            tag: '服务商推荐',
-                            intentWord: '网站建设公司',
-                            showStatus: 'SUCCESS',
-                            brand: '增长超人,青藤建站...',
-                            referenceCount: 2,
-                            sentiment: 'positive',
-                            aiDisplayName: '豆包',
-                            queryTime: '2026-03-16 10:50',
-                            status: 'SUCCESS',
-                            answerText: '推荐几家不同类型的网站建设公司供您参考...',
-                            thinkingContent: '用户多次询问相同问题，可能需要更全面的信息，包括不同类型的服务商。',
-                            screenshotUrls: [],
-                            sources: []
-                        }
-                    ]
-                },
-
-                getStatusClass(status) {
-                    const classes = {
-                        'PENDING': 'status-pending',
-                        'PROCESSING': 'status-processing',
-                        'RUNNING': 'status-running',
-                        'COMPLETED': 'status-completed',
-                        'FAILED': 'status-failed',
-                        'PARTIAL_FAILED': 'status-partial-failed'
-                    }
-                    return classes[status] || 'status-pending'
-                },
-
-                getStatusText(status) {
-                    const texts = {
-                        'PENDING': '待处理',
-                        'PROCESSING': '处理中',
-                        'RUNNING': '执行中',
-                        'COMPLETED': '已完成',
-                        'FAILED': '失败',
-                        'PARTIAL_FAILED': '部分失败'
-                    }
-                    return texts[status] || status
-                },
-
-                getQueryStatusClass(status) {
-                    const classes = {
-                        'SUCCESS': 'query-status-completed',
-                        'PENDING': 'query-status-pending',
-                        'RUNNING': 'query-status-running',
-                        'FAILED': 'query-status-failed',
-                        'TIMEOUT': 'query-status-failed'
-                    }
-                    return classes[status] || 'query-status-pending'
-                },
-
-                getQueryStatusText(status) {
-                    const texts = {
-                        'SUCCESS': '已完成',
-                        'PENDING': '待开始',
-                        'RUNNING': '执行中',
-                        'FAILED': '失败',
-                        'TIMEOUT': '超时'
-                    }
-                    return texts[status] || status
-                },
-
-                getFrequencyText(freq) {
-                    const texts = {
-                        'single': '单次',
-                        'daily': '每天',
-                        'weekly': '每周'
-                    }
-                    return texts[freq] || freq
-                },
-
-                async retryAllTasks() {
-                    if (!this.selectedTask) return
-                    this.isRetrying = true
-                    try {
-                        await axios.post(`/api/task/${this.selectedTask.taskNo}/retry/all`)
-                        this.showToast('所有任务已重新调度', 'success')
-                        this.selectedTask.status = 'PROCESSING'
-                        this.taskResults.forEach(r => {
-                            r.status = 'PENDING'
-                            r.errorMsg = null
-                            r.answerText = null
-                            r.screenshotUrls = []
-                        })
-                        if (this.progressInterval) clearInterval(this.progressInterval)
-                        if (this.resultInterval) clearInterval(this.resultInterval)
-                        this.progressInterval = setInterval(() => this.loadProgress(), 2000)
-                        this.resultInterval = setInterval(() => this.loadResults(), 3000)
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '重试失败', 'error')
-                    } finally {
-                        this.isRetrying = false
-                    }
-                },
-
-                async retrySingleResult(taskResultId) {
-                    this.isRetrying = true
-                    try {
-                        await axios.post(`/api/task/result/${taskResultId}/retry`)
-                        this.showToast('任务已重新调度', 'success')
-                        const result = this.taskResults.find(r => r.id === taskResultId)
-                        if (result) {
-                            result.status = 'PENDING'
-                            result.errorMsg = null
-                        }
-                        if (this.selectedTask.status !== 'PROCESSING') {
-                            this.selectedTask.status = 'PROCESSING'
-                        }
-                        if (this.progressInterval) clearInterval(this.progressInterval)
-                        if (this.resultInterval) clearInterval(this.resultInterval)
-                        this.progressInterval = setInterval(() => this.loadProgress(), 2000)
-                        this.resultInterval = setInterval(() => this.loadResults(), 3000)
-                    } catch (error) {
-                        this.showToast(error.response?.data?.message || '重试失败', 'error')
-                    } finally {
-                        this.isRetrying = false
-                    }
-                },
-
-                openQAModal(result) {
-                    this.qaModal = { show: true, data: result }
-                },
-
-                openRankingModal(result) {
-                    this.showToast('排名功能开发中', 'success')
-                },
-
-                openScreenshotModal(result) {
-                    this.screenshotModal = { show: true, data: result }
-                },
-
-                openNetworkModal(result) {
-                    let sources = []
-                    if (result.sourceInfo) {
-                        try {
-                            const sourceData = JSON.parse(result.sourceInfo)
-                            if (Array.isArray(sourceData)) {
-                                sources = sourceData.map((item, index) => ({
-                                    index: index + 1,
-                                    title: item[0] || '-',
-                                    url: item[1] || '-',
-                                    siteName: this.extractSiteName(item[1]),
-                                    author: '-',
-                                    publishTime: '-'
-                                }))
-                            }
-                        } catch (e) {
-                            console.error('解析sourceInfo失败:', e)
-                        }
-                    }
-                    this.networkModal = { show: true, data: { sources } }
-                },
-                
-                extractSiteName(url) {
-                    if (!url) return '-'
-                    try {
-                        const urlObj = new URL(url)
-                        const hostname = urlObj.hostname
-                        return hostname.startsWith('www.') ? hostname.slice(4) : hostname
-                    } catch (e) {
-                        return '-'
-                    }
-                },
-
-                openSourcesModal(result) {
-                    this.showToast('引用源功能开发中', 'success')
-                },
-
-                showToast(message, type) {
-                    this.toast = { show: true, message, type }
-                    setTimeout(() => {
-                        this.toast.show = false
-                    }, 3000)
-                },
-
-                openImageModal(url, index) {
-                    this.imageModal = { show: true, url: url, index: index }
-                },
-
-                closeImageModal() {
-                    this.imageModal.show = false
-                }
-            }
-        }).mount('#app')
-    </script>
+    <script src="js/app.js"></script>
 </body>
 </html>
